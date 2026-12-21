@@ -68,20 +68,33 @@ def _seed_of(spec) -> str:
     return "demo-" + spec["plot_id"]
 
 
-def spec_weather(plot_id: str, base=None) -> dict:
+def late_anchor(anchor) -> bool:
+    """Jangkar pada WIB 20:00-00:59. Hujan "hari ini" dihitung per tanggal kalender WIB, sehingga pada jam ini hampir tidak
+    ada hujan tersisa dalam jendela prediksi dan skenario RAIN_HOLD tidak dapat dicapai oleh mesin. Jam lain tidak terpengaruh."""
+    if anchor is None:
+        return False
+    hr = anchor.astimezone(TZ).hour
+    return hr >= 20 or hr == 0
+
+
+def spec_weather(plot_id: str, base=None, anchor=None) -> dict:
     """Pemaksa cuaca bawaan skenario petak (sintetis + hujan skenario). Dapat ditimpa pengguna.
-    `base` = tanggal jangkar dataset (ISO); cuaca diindeks relatif terhadapnya."""
+    `base` = tanggal jangkar dataset (ISO); cuaca diindeks relatif terhadapnya.
+    `anchor` (opsional) = waktu jangkar; hanya dipakai untuk memilih varian hujan malam hari."""
     s = SPEC_BY_ID.get(plot_id)
     if s is None:
         return dict(DEFAULT_WEATHER_FALLBACK, base=base)
-    return {"driver": dw.DRIVER_SYNTHETIC, "profile": s["profile"], "seed": _seed_of(s), "rain": s["rain"], "base": base}
+    rain = s["rain"]
+    if rain == "TODAY_HEAVY" and late_anchor(anchor):
+        rain = "TODAY_HEAVY_LATE"
+    return {"driver": dw.DRIVER_SYNTHETIC, "profile": s["profile"], "seed": _seed_of(s), "rain": rain, "base": base}
 
 
 def default_weather(plot_id: str) -> dict:
     """Cuaca bawaan petak untuk dataset yang sedang dimuat (membaca jangkar dari meta)."""
     a = drepo.get_meta("anchor")
     base = datetime.fromisoformat(a).astimezone(TZ).date().isoformat() if a else None
-    return spec_weather(plot_id, base)
+    return spec_weather(plot_id, base, datetime.fromisoformat(a) if a else None)
 
 
 DEFAULT_WEATHER_FALLBACK = {"driver": dw.DRIVER_SYNTHETIC, "profile": "NORMAL", "seed": "demo", "rain": "NONE"}
@@ -169,7 +182,7 @@ def _engine_check(spec, anchor, h_last, last_obs_at, rain=None, profile_override
     prof = profile_override or _profile_dict(spec)
     cycle = {"cycle_id": 1, "planting_date": anchor.astimezone(TZ).date() - timedelta(days=spec["das"])}
     h_obs = {"obs_id": 1, "value": h_last, "observed_at": last_obs_at, "received_at": last_obs_at}
-    w = spec_weather(spec["plot_id"], spec.get("_base"))
+    w = spec_weather(spec["plot_id"], spec.get("_base"), anchor)
     if rain is not None:
         w["rain"] = rain
     out, _ = ds.compute_pure(plot, prof, cycle, h_obs, anchor, w)

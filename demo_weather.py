@@ -27,9 +27,11 @@ RAIN_KINDS = {
     "NONE": {},                                           # tanpa hujan (NO_RAIN_SCENARIO), sama seperti operasional
     "LIGHT": {0: 10.0, 1: 4.0},                           # hari ke-N dari hari ini -> hujan efektif (mm/hari)
     "TODAY_HEAVY": {0: 45.0},                             # hujan lebat hari ini: menahan kebutuhan irigasi
+    "TODAY_HEAVY_LATE": {0: 60.0, 1: 60.0},               # varian TODAY_HEAVY untuk jangkar WIB 20:00-00:59 (lihat demo_data.late_anchor)
     "HEAVY": {0: 30.0, 1: 30.0, 2: 14.0}}
 RAIN_LABELS = {"NONE": "Tanpa hujan (NO_RAIN_SCENARIO)", "LIGHT": "Hujan ringan (sintetis)",
-               "TODAY_HEAVY": "Hujan lebat hari ini (sintetis)", "HEAVY": "Hujan lebat 3 hari (sintetis)"}
+               "TODAY_HEAVY": "Hujan lebat hari ini (sintetis)", "HEAVY": "Hujan lebat 3 hari (sintetis)",
+               "TODAY_HEAVY_LATE": "Hujan lebat malam ini sampai besok (sintetis)"}
 
 
 def _u(*key) -> float:
