@@ -1,4 +1,4 @@
-﻿"""Uji konflik dua operator pada jalur operasional (SQL sungguhan). HANYA untuk DB uji (somat_test).
+﻿"""Uji konflik dua operator pada jalur operasional (SQL sungguhan). HANYA untuk DB uji (nama DB mengandung 'test').
 
 Yang diuji: dua permintaan keputusan serentak untuk rekomendasi yang sama.
 Perilaku yang diamati dari kode: yang pertama menang, yang kedua ditolak (already_handled).
@@ -16,11 +16,11 @@ RONDE = 5
 
 @pytest.fixture(autouse=True)
 def _hanya_db_uji(pgdb):
-    """Pengaman: berhenti jika database bukan somat_test."""
+    """Pengaman: berhenti jika nama database tidak mengandung 'test' (aturan yang sama dengan conftest.pgdb)."""
     with pgdb.transaction() as cur:
         cur.execute("SELECT current_database() AS db")
         nama = cur.fetchone()["db"]
-    assert nama == "somat_test", f"BERHENTI: tes konflik hanya untuk somat_test, bukan '{nama}'"
+    assert "test" in nama, f"BERHENTI: tes konflik hanya untuk DB uji (nama mengandung 'test'), bukan '{nama}'"
 
 
 def _race(repo, rec_id, specs):
