@@ -66,9 +66,10 @@ def test_real_user_switches_modes_without_leaking(demo_template, tmp_path, monke
         btns[0].click().run()
         assert not at.exception, [e.value for e in at.exception]
         assert at.session_state["user"]["username"] == "swadmin" and at.session_state["app_mode"] == "OPS"
-        assert not [m for m in at.markdown if "demo-banner" in m.value]
+        # elemen banner (bukan aturan CSS .demo-banner yang selalu dipasang tema): hanya dirender di DEMO
+        assert not [m for m in at.markdown if 'class="demo-banner"' in m.value]
         at.radio(key="mode_radio").set_value("DEMO").run()
-        assert at.session_state["app_mode"] == "DEMO" and any("demo-banner" in m.value for m in at.markdown)
+        assert at.session_state["app_mode"] == "DEMO" and any('class="demo-banner"' in m.value for m in at.markdown)
         at.button(key="nav_prediction").click().run()
         at.button(key="pub_DEMO-P01").click().run()
         assert not at.exception, [e.value for e in at.exception]
