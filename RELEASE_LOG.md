@@ -20,7 +20,8 @@ Yang terbukti pada Postgres sungguhan (DB uji): viewer tidak bisa mencatat keput
 ### Uji demo di browser (lokal, mode DEMO, tanpa database)
 
 - Terlihat langsung pada screenshot: koreksi oleh admin pada DEMO-P01 membuat catatan baru (MODIFY) dan catatan lama tetap ada berlabel SUPERSEDED (tidak ada yang ditimpa); banner "A newer h observation exists since this recommendation. Recalculate first." muncul di halaman Operator Decision.
-- Dilaporkan pemilik proyek (tanpa screenshot): langkah dua jendela dan batas peran Pengamat/Operator/Admin "masuk semua, tidak ada yang bertentangan".
+- Dilaporkan pemilik proyek (tanpa screenshot, pengulangan setelah urutan langkah diatur ulang): kolom OPERATOR pada keputusan yang dibuat akun Operator tertulis operator (bukan admin); Pengamat tidak bisa memutuskan; setelah Operator 1 menekan MODIFY, Operator 2 tidak bisa mengedit lagi; setelah itu Operator tidak bisa mengedit/menghapus catatan tersebut. Hasil VOID oleh Admin belum dikonfirmasi secara eksplisit.
+- Pesan penolakan di jendela Operator 2 yang dilihat: "A newer h observation exists since this recommendation. Recalculate first." (penjaga rekomendasi basi), muncul saat jumlah diisi berbeda. Pesan "sudah ditangani" (aturan pertama menang, already_handled) TIDAK terlihat di UI pada uji ini; aturan itu hanya terbukti oleh tes database.
 - Catatan: dua jendela "Demo sebagai Operator" memakai akun demo yang sama (aktor sama), jadi kepemilikan lintas-operator hanya dibuktikan oleh tes DB di atas, bukan oleh uji demo ini.
 
 ### Belum diuji / belum terbukti
