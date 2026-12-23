@@ -1,0 +1,30 @@
+name: SOMAT keepalive
+# Membuka dashboard tiap 6 jam agar Streamlit Community Cloud tidak menidurkannya (batas tidur 12 jam
+# tanpa kunjungan). Jika aplikasi sudah tidur, skrip menekan tombol "bangunkan". Tidak memakai secret.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch: {}
+concurrency:
+  group: somat-keepalive
+  cancel-in-progress: false
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python keepalive.py
+        env:
+          KEEPALIVE_URL: ${{ vars.KEEPALIVE_URL || 'https://somat-prototype.streamlit.app' }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: keepalive-gagal
+          path: keepalive_gagal.png
+          if-no-files-found: ignore
