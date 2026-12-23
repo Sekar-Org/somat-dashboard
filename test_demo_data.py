@@ -116,7 +116,10 @@ def test_shift_times_keeps_relationships(demo):
     plot = "DEMO-P01"
     before = drepo.latest_h(plot, drepo.now_utc() + timedelta(days=400))
     cyc = drepo.get_active_cycle(plot)
-    demo_data.refresh_time(datetime.now(timezone.utc) + timedelta(days=3))
+    # 'sekarang' dibuat dari jangkar tersimpan (bukan jam dinding): jangkar dibulatkan ke jam penuh, sehingga memakai
+    # datetime.now() membuat selisih menjadi 3 hari + 1 jam bila suite melewati batas jam (tes kadang gagal).
+    anchor = datetime.fromisoformat(drepo.get_meta("anchor"))
+    demo_data.refresh_time(anchor + timedelta(days=3, minutes=30))
     after = drepo.latest_h(plot, drepo.now_utc() + timedelta(days=400))
     assert (after["observed_at"] - before["observed_at"]) == timedelta(days=3)
     assert (drepo.get_active_cycle(plot)["planting_date"] - cyc["planting_date"]).days == 3
