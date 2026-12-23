@@ -1,5 +1,47 @@
 ﻿# SOMAT Release Log
 
+## Pembaruan 2026-12-23 (+07:00): tema SEKAR, perbaikan demo malam, uji peran, uji demo dua jendela
+
+- **Commit utama:** 3ad62c0 (perbaikan demo malam), bf86932 (tes peran DB), 274d3f3 (perbaikan pengaman tes), 9fc3a19 (merge ke main). Tema SEKAR dirilis lebih awal (commit 1ee9e48 dan sebelumnya), dikonfirmasi pemilik proyek di web dan ponsel.
+- **Isi perubahan aplikasi:** tema SEKAR (halaman login, banner, latar dalam dashboard terang/gelap, perbaikan tampilan ponsel); perbaikan kegagalan demo pada WIB 20:00-00:59 (varian hujan malam TODAY_HEAVY_LATE agar RAIN_HOLD DEMO-P03 tetap terbentuk). Perilaku fitur lain tidak diubah.
+
+### Bukti tes
+
+| Bukti | Hasil | Lingkungan / catatan |
+|---|---|---|
+| Seluruh suite, tanpa TEST_DATABASE_URL (sebelum merge) | 422 passed, 18 skipped | Komputer pemilik proyek |
+| test_demo_jam_malam.py | 9 tes (WIB 19,20,21,22,23,0,1) | Sapuan 48 jam-acuan: kode lama 10 galat, kode baru 0 galat, 0 hasil OK berubah (dijalankan di sandbox) |
+| test_two_operator_roles_db.py | 8 passed (39 detik) | Neon, database uji somat_test1. BUKAN produksi |
+| Uji mutasi pada rights.py (3 perusakan sengaja) | Ketiganya tertangkap tes | Postgres lokal sementara di sandbox; rights.py dikembalikan tanpa diff |
+| Seluruh suite dengan TEST_DATABASE_URL (main hasil merge) | 448 passed, 0 gagal, 0 error, 0 skip (7 mnt 48 dtk) | Komputer pemilik proyek, Neon somat_test1 |
+
+Yang terbukti pada Postgres sungguhan (DB uji): viewer tidak bisa mencatat keputusan; actor palsu ditolak; operator kedua yang terlambat mendapat already_handled tanpa mengubah data; operator tidak bisa mengoreksi keputusan operator lain; operator bisa mengoreksi miliknya; admin bisa mengoreksi dan VOID; operator tidak bisa VOID; jejak audit mencatat aktor.
+
+### Uji demo di browser (lokal, mode DEMO, tanpa database)
+
+- Terlihat langsung pada screenshot: koreksi oleh admin pada DEMO-P01 membuat catatan baru (MODIFY) dan catatan lama tetap ada berlabel SUPERSEDED (tidak ada yang ditimpa); banner "A newer h observation exists since this recommendation. Recalculate first." muncul di halaman Operator Decision.
+- Dilaporkan pemilik proyek (tanpa screenshot): langkah dua jendela dan batas peran Pengamat/Operator/Admin "masuk semua, tidak ada yang bertentangan".
+- Catatan: dua jendela "Demo sebagai Operator" memakai akun demo yang sama (aktor sama), jadi kepemilikan lintas-operator hanya dibuktikan oleh tes DB di atas, bukan oleh uji demo ini.
+
+### Belum diuji / belum terbukti
+
+- Alur UI dengan akun asli di produksi (mode OPS), dan dua operator berbeda lewat UI OPS. Keputusan di OPS memang terblokir selama parameter plot asli berstatus PENDING (MANUAL_REQUIRED)
+- Alur ponsel dengan login akun asli
+- Migrasi produksi: schema_version = 3 dilaporkan dari Neon SQL Editor (db neondb) oleh pemilik proyek; ini bukti versi skema, bukan bukti seluruh alur
+- Kesesuaian aturan konflik dengan Handbook v1.3
+
+### Keamanan
+
+- Beberapa potongan string koneksi sempat tertempel di percakapan (dengan password tersamar). Pemilik proyek diminta mereset password Neon dan memperbarui GitHub Secret, Streamlit Secrets, dan env lokal bila ada bagian asli yang bocor; penyelesaiannya belum dikonfirmasi di catatan ini
+- Rotasi kunci sensor: ditunda, WAJIB sebelum sensor fisik dipasang
+
+### Catatan data
+
+- Data DEMO/DUMMY tetap berlabel dan terpisah dari data riset/operasional, tidak untuk pelatihan
+- Spesifikasi pipa AWD masih PENDING
+
+---
+
 ## Pembaruan 2026-11-24 08:59 (+07:00): uji konflik dua operator
 
 - **Commit:** 4b58100 (menambah test_two_operator_conflict.py)
