@@ -23,6 +23,7 @@ import formstate as fs
 import store
 import texts
 from i18n import L
+import reason_i18n
 from ui_kit import apply_plot_theme, banner, cards, chip, fmt_num, fmt_ts, plot, table
 
 RAIN_CHOICES = ["DEFAULT", "NONE", "LIGHT", "TODAY_HEAVY", "HEAVY"]
@@ -154,7 +155,7 @@ def explain(res: dict):
     st.subheader(L("Why this recommendation?", "Mengapa rekomendasi ini?"))
     h = snap.get("h_observation")
     if out["status"] not in ("OK", "TARGET_NOT_REACHABLE"):
-        st.markdown(f"**{texts.status_label(out['status'])}** — " + (" ".join(out.get("reasons") or [])))
+        st.markdown(f"**{texts.status_label(out['status'])}** — " + (" ".join(reason_i18n.localize(r) for r in (out.get("reasons") or []))))
         st.caption(L("The engine refuses to guess: missing, stale or incomplete inputs give a status and a reason, not a number.",
                      "Mesin menolak menebak: masukan yang kurang, usang, atau tidak lengkap menghasilkan status dan alasan, bukan angka."))
         return

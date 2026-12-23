@@ -21,6 +21,7 @@ import repo_router as repo
 import store
 import texts
 from i18n import L
+import reason_i18n
 from ui_kit import _T, cards, chip, fmt_num, fmt_ts
 
 DECISIONS = ("APPROVE", "MODIFY", "DELAY")
@@ -125,7 +126,7 @@ def _run_card(ctx, run):
     st.caption(L(f"Published {fmt_ts(run['created_at'])} by {run['created_by']} · inputs hash {run['inputs_hash'][:10]}…",
                  f"Terbit {fmt_ts(run['created_at'])} oleh {run['created_by']} · hash input {run['inputs_hash'][:10]}…"))
     for r in out.get("reasons") or []:
-        st.markdown(f"- {r}")
+        st.markdown(f"- {reason_i18n.localize(r)}")
 
     if not operational:
         st.warning(texts.decision_error("not_operational") if not demo_mode.is_demo() else

@@ -16,6 +16,7 @@ import repo_router as repo
 import store
 import texts
 from i18n import L
+import reason_i18n
 from ui_kit import apply_plot_theme, banner, cards, chip, fmt_num, fmt_ts, plot, table
 
 
@@ -126,7 +127,7 @@ def _recommendation_block(ctx, pid, out, snapshot, profile, demo_res=None):
     ], columns=4)
     st.caption(L(*explain.status_summary(out)))
     for r in out.get("reasons") or []:
-        st.markdown(f"- {r}")
+        st.markdown(f"- {reason_i18n.localize(r)}")
     for _iss in explain.visible_issues(out):
         st.caption("\u2022 " + L(*_iss))
     with st.expander(L("Inputs used by this run", "Input yang dipakai run ini")):
